@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Lidocaïne-dosering</title>
+<meta name="claude:search" content="Rekenapp voor de maximale lidocaïnedosis en het maximale infiltraatvolume bij tumescente liposuctie, op basis van lichaamsgewicht. Je vult gewicht, medicatie en opties in en ziet direct de dosis in mg en het volume in liters bij 55, 50 of 35 mg/kg. Strak teal ontwerp als iPhone-app, met interactiecheck voor medicatie.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0E6B68">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Lidocaïne">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+  --teal:#0E6B68;--teal-deep:#0A4F4D;
+  --bg:light-dark(#F4F7F6,#0B1817);--card:light-dark(#FFFFFF,#132625);
+  --ink:light-dark(#16302F,#E6F0EE);--muted:light-dark(#4F6664,#9DB5B2);
+  --line:light-dark(#D5E0DE,#24403E);--soft:light-dark(#E3F0EE,#17322F);
+  --tt:light-dark(#0E6B68,#5CC2BC);
+  --warn:light-dark(#9A4F0C,#F0B46A);--warn-soft:light-dark(#FBEEDD,#33240F);
+  --f:"Sora",-apple-system,"Helvetica Neue",Arial,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--f);overflow-x:clip;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+button,input,textarea{font:inherit;color:inherit}
+
+/* Kop en resultaat in één teal vlak */
+.hero{background:var(--teal);color:#fff;
+  padding:calc(env(safe-area-inset-top,0px) + 14px) max(18px,env(safe-area-inset-right,0px)) 26px max(18px,env(safe-area-inset-left,0px));
+  border-radius:0 0 28px 28px}
+.in{max-width:620px;margin:0 auto}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;font-size:17px;letter-spacing:-.01em}
+.brand svg{width:34px;height:34px;flex:none}
+.brand b{font-weight:600}.brand span{font-weight:400;opacity:.82}
+.reset{background:rgba(255,255,255,.14);border:0;border-radius:999px;padding:0 16px;height:40px;font-size:14px;font-weight:500;color:#fff;cursor:pointer}
+.reset:active{background:rgba(255,255,255,.26)}
+h1{font-size:clamp(30px,8vw,40px);line-height:1.05;font-weight:600;letter-spacing:-.025em;margin:26px 0 18px}
+
+.wt{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.1);border-radius:18px;padding:8px}
+.wt button{width:52px;height:52px;flex:none;border:0;border-radius:14px;background:rgba(255,255,255,.16);color:#fff;font-size:26px;font-weight:400;cursor:pointer;line-height:1}
+.wt button:active{background:rgba(255,255,255,.3)}
+.wt label{flex:1;display:flex;flex-direction:column;align-items:center}
+.wt small{font-size:13px;opacity:.8}
+.wt input{width:100%;background:none;border:0;text-align:center;color:#fff;font-size:40px;font-weight:600;letter-spacing:-.02em;padding:0;font-variant-numeric:tabular-nums}
+.wt input::placeholder{color:rgba(255,255,255,.45)}
+.wt input:focus{outline:none}
+.wt:focus-within{box-shadow:0 0 0 2px rgba(255,255,255,.7)}
+
+.res{margin-top:18px;background:#fff;color:#16302F;border-radius:22px;padding:20px 20px 18px;box-shadow:0 14px 34px -14px rgba(0,0,0,.45)}
+.res .k{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;font-weight:600;color:#0E6B68}
+.tag{font-size:13px;font-weight:600;border-radius:999px;padding:4px 11px;background:#E3F0EE;color:#0A4F4D;white-space:nowrap}
+.tag.w{background:#FBEEDD;color:#9A4F0C}
+.nums{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:12px}
+.nums div{display:flex;flex-direction:column}
+.nums b{font-size:clamp(34px,10vw,46px);font-weight:600;letter-spacing:-.03em;line-height:1.05;font-variant-numeric:tabular-nums}
+.nums b small{font-size:16px;font-weight:500;color:#4F6664;margin-left:4px;letter-spacing:0}
+.nums span{font-size:13px;color:#4F6664}
+.nums div+div{border-left:1px solid #D5E0DE;padding-left:14px}
+.sub{font-size:13.5px;color:#4F6664;margin:12px 0 0;padding-top:12px;border-top:1px solid #D5E0DE}
+.why{margin:10px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px;font-size:13.5px;color:#9A4F0C}
+.why li::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:currentColor;margin-right:8px;vertical-align:2px}
+.empty{font-size:15px;color:#4F6664;margin:10px 0 2px}
+.res .warn{margin-top:10px}
+
+main{padding:22px max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 30px) max(16px,env(safe-area-inset-left,0px))}
+main .in{display:flex;flex-direction:column;gap:22px}
+h2{font-size:14px;font-weight:600;color:var(--muted);margin:0 0 8px 6px}
+.grp{background:var(--card);border-radius:20px;overflow:hidden;border:1px solid var(--line)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 16px;min-height:58px}
+.row+.row,.row+.sub2,.sub2+.row{border-top:1px solid var(--line)}
+[hidden]{display:none!important}
+.row>span:first-child{display:flex;flex-direction:column;gap:2px;flex:1}
+.row>span b{font-weight:500;font-size:16px}
+.row>span small{font-size:13px;color:var(--muted);line-height:1.4}
+.row input[type=number]{width:96px;flex:none;text-align:right;background:var(--soft);border:0;border-radius:10px;padding:10px 12px;font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
+.row input[type=number]:focus,textarea:focus,button:focus-visible{outline:2px solid var(--tt);outline-offset:1px}
+.unit{font-size:14px;color:var(--muted);margin-left:-6px;flex:none}
+
+.seg{display:flex;background:var(--soft);border-radius:12px;padding:3px;flex:none}
+.seg button{border:0;background:none;border-radius:9px;padding:0 16px;height:38px;font-size:15px;font-weight:500;color:var(--muted);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+
+.row>.sw,.sw{position:relative;display:block;width:52px;height:32px;flex:0 0 52px}
+.sw input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer;z-index:1}
+.sw i{position:absolute;inset:0;border-radius:999px;background:var(--line);transition:background .2s}
+.sw i::after{content:"";position:absolute;top:2px;left:2px;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.25);transition:transform .2s}
+.sw input:checked+i{background:var(--teal)}
+.sw input:checked+i::after{transform:translateX(20px)}
+.sw input:focus-visible+i{outline:2px solid var(--tt);outline-offset:2px}
+.row.on{background:var(--warn-soft)}
+
+.sub2{padding:10px 16px 14px;display:flex;align-items:center;justify-content:space-between;gap:14px;background:var(--soft)}
+.sub2 b{font-weight:500;font-size:15px}
+
+textarea{display:block;width:100%;min-height:92px;resize:vertical;border:0;background:none;padding:14px 16px;font-size:16px;line-height:1.45}
+textarea::placeholder{color:var(--muted)}
+#medOut:empty{display:none}
+#medOut{border-top:1px solid var(--line);padding:12px 16px 14px;display:flex;flex-direction:column;gap:8px}
+.hit{background:var(--warn-soft);border-radius:12px;padding:9px 12px;font-size:14px}
+.hit b{color:var(--warn);font-weight:600}
+.hit small{display:block;color:var(--muted);font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:13px;font-weight:500;border-radius:999px;padding:4px 11px;background:var(--soft);color:var(--tt)}
+.hint{font-size:13px;color:var(--muted)}
+
+.cmp{display:flex;flex-direction:column}
+.c{padding:14px 16px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:center}
+.c+.c{border-top:1px solid var(--line)}
+.c .r{grid-row:span 2;width:62px;height:62px;border-radius:16px;background:var(--soft);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:21px;font-weight:600;line-height:1;color:var(--tt)}
+.c .r small{font-size:11px;font-weight:500;margin-top:3px;color:var(--muted)}
+.c.act .r{background:var(--teal);color:#fff}.c.act .r small{color:rgba(255,255,255,.8)}
+.c.adv .r{background:var(--warn-soft);color:var(--warn)}
+.c .v{display:flex;justify-content:space-between;gap:10px;font-variant-numeric:tabular-nums;font-size:17px;font-weight:600}
+.c .v span{font-weight:500;color:var(--muted);font-size:15px}
+.bar{height:8px;border-radius:999px;background:var(--soft);overflow:hidden;position:relative}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:999px;background:var(--tt)}
+.c.adv .bar i{background:var(--warn)}
+.c.off{opacity:.55}
+.c .note{grid-column:2;font-size:13px;color:var(--muted)}
+.warn{font-size:13.5px;background:var(--warn-soft);color:var(--warn);border-radius:12px;padding:9px 12px;font-weight:500}
+.res .warn{background:#FBEEDD;color:#9A4F0C}
+.c .warn{grid-column:1/-1;margin-top:6px}
+
+.foot{font-size:13px;color:var(--muted);line-height:1.55;padding:0 6px}
+.foot p{margin:0 0 8px}
+.install{display:none;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;font-size:14px;color:var(--muted)}
+.install b{color:var(--ink)}
+.install.show{display:block}
+@media (prefers-reduced-motion:reduce){.sw i,.sw i::after{transition:none}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="in">
+    <div class="top">
+      <div class="brand" aria-label="Med-de-Grutter">
+        <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="2" width="60" height="60" rx="18" fill="#fff"/><rect x="27" y="15" width="10" height="34" rx="5" fill="#0E6B68"/><rect x="15" y="27" width="34" height="10" rx="5" fill="#0E6B68"/><circle cx="46" cy="46" r="4" fill="#0E6B68"/></svg>
+        <div><b>med</b><span>-de-grutter</span></div>
+      </div>
+      <button class="reset" id="reset" type="button">Nieuwe patiënt</button>
+    </div>
+    <h1>Lidocaïne&shy;dosering</h1>
+
+    <div class="wt">
+      <button type="button" id="wMinus" aria-label="1 kg minder">−</button>
+      <label for="weight"><small>Gewicht (kg)</small>
+        <input type="number" id="weight" min="30" max="250" step="0.1" inputmode="decimal" placeholder="—">
+      </label>
+      <button type="button" id="wPlus" aria-label="1 kg meer">+</button>
+    </div>
+
+    <section class="res" id="res" aria-live="polite"></section>
+  </div>
+</header>
+
+<main>
+  <div class="in">
+    <section>
+      <h2>Patiënt</h2>
+      <div class="grp">
+        <div class="row"><span><b>Geslacht</b></span>
+          <div class="seg" id="genderSeg" role="group" aria-label="Geslacht">
+            <button type="button" data-val="vrouw" aria-pressed="true">Vrouw</button>
+            <button type="button" data-val="man" aria-pressed="false">Man</button>
+          </div>
+        </div>
+        <label class="row" for="age"><span><b>Leeftijd</b></span>
+          <input type="number" id="age" min="16" max="110" inputmode="numeric" placeholder="45"><span class="unit">jaar</span>
+        </label>
+      </div>
+    </section>
+
+    <section>
+      <h2>Huidige medicatie</h2>
+      <div class="grp">
+        <textarea id="meds" aria-label="Huidige medicatie" placeholder="Eén middel per regel of met komma's, bijv. sertraline, omeprazol"></textarea>
+        <div id="medOut" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Opties</h2>
+      <div class="grp">
+        <label class="row" id="largeRow"><span><b>Groot oppervlak t.o.v. gewicht</b><small>Meerdere zones in één sessie of een dunne vetlaag over een groot oppervlak.</small></span>
+          <span class="sw"><input type="checkbox" id="largeArea" role="switch"><i></i></span>
+        </label>
+        <label class="row"><span><b>Deels hoge concentratie</b><small>Een deel van het infiltraat op 500 mg/L, de rest op 400 mg/L.</small></span>
+          <span class="sw"><input type="checkbox" id="useHigh" role="switch"><i></i></span>
+        </label>
+        <label class="sub2" id="highWrap" hidden><b>Liter op 500 mg/L</b>
+          <span style="display:flex;align-items:center;gap:10px"><input type="number" id="highL" min="0" max="12" step="0.1" inputmode="decimal" placeholder="2" style="width:96px;text-align:right;background:var(--card);border:0;border-radius:10px;padding:10px 12px;font-size:17px;font-weight:600"><span class="unit" style="margin:0">L</span></span>
+        </label>
+        <label class="row"><span><b>Eigen, lager maximum</b><small>Zelf het maximum in mg per kg lichaamsgewicht kiezen.</small></span>
+          <span class="sw"><input type="checkbox" id="useCustom" role="switch"><i></i></span>
+        </label>
+        <label class="sub2" id="customWrap" hidden><b>Maximum</b>
+          <span style="display:flex;align-items:center;gap:10px"><input type="number" id="customRate" min="1" max="55" step="1" inputmode="decimal" placeholder="45" style="width:96px;text-align:right;background:var(--card);border:0;border-radius:10px;padding:10px 12px;font-size:17px;font-weight:600"><span class="unit" style="margin:0">mg/kg</span></span>
+        </label>
+      </div>
+    </section>
+
+    <section>
+      <h2>Alle grenzen</h2>
+      <div class="grp cmp" id="cmp"></div>
+    </section>
+
+    <div class="install" id="install"><b>Als app op je iPhone:</b> open deze pagina in Safari, tik op het deelicoon en kies <b>Zet op beginscherm</b>. De app opent dan schermvullend en werkt ook zonder internet.</div>
+
+    <div class="foot">
+      <p>Standaardconcentratie 400 mg lidocaïne per liter infiltraat; NVDV-maximum 12 liter infiltraat.</p>
+      <p>Rekenhulp, geen vervanging voor klinisch oordeel. De interactiecheck herkent een beperkte lijst middelen (o.a. CYP3A4- en CYP1A2-remmers, propranolol, klasse I/III-antiaritmica en andere lokaal anesthetica) en is niet volledig; controleer bij twijfel het Farmacotherapeutisch Kompas of overleg met de apotheker. Bij CYP3A4/1A2-remmers, eerdere toxiciteitsklachten of een dunne vetlaag over een groot oppervlak noemt de NVDV-leidraad (2021) 35 mg/kg. De behandelend arts blijft eindverantwoordelijk.</p>
+    </div>
+  </div>
+</main>
+
+<script>
+{
+  const CONC = 400, VOL_LIMIT_L = 12, LOW_RATE = 35, HIGH_CONC = 500;
+
+  const DRUGS = [
+    {name:"Claritromycine", keys:["claritromy","clarithromy","klacid"], why:"Sterke CYP3A4-remmer"},
+    {name:"Erytromycine", keys:["erytromy","erythromy"], why:"CYP3A4-remmer"},
+    {name:"Itraconazol", keys:["itracona","trisporal"], why:"Sterke CYP3A4-remmer"},
+    {name:"Ketoconazol", keys:["ketocona"], why:"Sterke CYP3A4-remmer"},
+    {name:"Voriconazol", keys:["voricona","vfend"], why:"Sterke CYP3A4-remmer"},
+    {name:"Posaconazol", keys:["posacona","noxafil"], why:"Sterke CYP3A4-remmer"},
+    {name:"Fluconazol", keys:["flucona","diflucan"], why:"CYP3A4-remmer"},
+    {name:"Ritonavir / cobicistat", keys:["ritonavir","cobicistat","paxlovid","kaletra"], why:"Sterke CYP3A4-remmer"},
+    {name:"Diltiazem", keys:["diltiazem","tildiem"], why:"CYP3A4-remmer"},
+    {name:"Verapamil", keys:["verapamil","isoptin"], why:"CYP3A4-remmer"},
+    {name:"Amiodaron", keys:["amiodaron","cordarone"], why:"CYP3A4-remmer en additieve cardiotoxiciteit"},
+    {name:"Dronedaron", keys:["dronedaron","multaq"], why:"CYP3A4-remmer en additieve cardiotoxiciteit"},
+    {name:"Cimetidine", keys:["cimetidin"], why:"CYP-remmer, verminderde lidocaïneklaring"},
+    {name:"Fluvoxamine", keys:["fluvoxamin","fevarin"], why:"Sterke CYP1A2-remmer"},
+    {name:"Ciprofloxacine", keys:["ciprofloxacin","ciproxin"], why:"CYP1A2-remmer"},
+    {name:"Fluoxetine", keys:["fluoxetin","prozac"], why:"CYP-remmer (SSRI)"},
+    {name:"Paroxetine", keys:["paroxetin","seroxat"], why:"CYP-remmer (SSRI)"},
+    {name:"Sertraline", keys:["sertralin","zoloft"], why:"CYP-remmer (SSRI)"},
+    {name:"Propranolol", keys:["propranolol"], why:"Verminderde leverdoorbloeding, lagere lidocaïneklaring"},
+    {name:"Flecaïnide", keys:["flecainid","flecaïnid","tambocor"], why:"Klasse I-antiaritmicum, additieve cardiotoxiciteit"},
+    {name:"Mexiletine", keys:["mexiletin"], why:"Klasse I-antiaritmicum, additieve toxiciteit"},
+    {name:"Ander lokaal anestheticum", keys:["lidoca","xylocain","bupivaca","articain","articaïn","prilocain","prilocaïn","emla"], why:"Additieve lokaal-anesthetische belasting"},
+    {name:"Grapefruit", keys:["grapefruit","pompelmoes"], why:"CYP3A4-remmer"}
+  ];
+
+  const $ = id => document.getElementById(id);
+  const weight=$("weight"), age=$("age"), meds=$("meds"), large=$("largeArea"),
+        useHigh=$("useHigh"), highL=$("highL"), highWrap=$("highWrap"),
+        useCustom=$("useCustom"), customRate=$("customRate"), customWrap=$("customWrap"),
+        seg=$("genderSeg"), res=$("res"), cmp=$("cmp"), medOut=$("medOut");
+  let gender = "vrouw";
+
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const fmt = (n, d=0) => n.toLocaleString("nl-NL", {minimumFractionDigits:d, maximumFractionDigits:d});
+  const num = el => parseFloat(String(el.value).replace(",", "."));
+  const highLiters = () => useHigh.checked ? Math.max(0, num(highL) || 0) : 0;
+
+  function checkMeds(){
+    const items = meds.value.split(/[\n,;]+/).map(s => s.trim()).filter(Boolean);
+    const hits = [], seen = {}, clean = [];
+    items.forEach(item => {
+      const low = item.toLowerCase();
+      const m = DRUGS.find(d => d.keys.some(k => low.includes(k)));
+      if (m) { if (!seen[m.name]) { seen[m.name] = 1; hits.push({drug:m, input:item}); } }
+      else clean.push(item);
+    });
+    let html = hits.map(h => `<div class="hit"><b>${esc(h.drug.name)}</b> — ${esc(h.drug.why)}<small>Ingevoerd: ${esc(h.input)}</small></div>`).join("");
+    if (clean.length) html += `<div class="chips">${clean.map(c => `<span class="chip">${esc(c)}</span>`).join("")}</div><span class="hint">Geen bekende interactie in deze lijst; dat sluit een interactie niet uit.</span>`;
+    medOut.innerHTML = html;
+    return hits;
+  }
+
+  // Zelfde rekenregels als de oorspronkelijke calculator
+  function calc(rate, kg){
+    const mg = rate * kg, h = highLiters();
+    const hEff = Math.min(h, mg / HIGH_CONC);
+    const restL = (mg - hEff * HIGH_CONC) / CONC;
+    const liters = hEff + restL;
+    const split = h > 0 ? `${fmt(hEff,1)} L à 500 mg/L + ${fmt(restL,1)} L à 400 mg/L` : `≈ ${fmt(liters*1000)} ml bij 400 mg/L`;
+    const warns = [];
+    if (h > 0 && h * HIGH_CONC > mg)
+      warns.push(`${fmt(h,1)} L à 500 mg/L (${fmt(h*HIGH_CONC)} mg) overschrijdt dit maximum. Maximaal ${fmt(mg/HIGH_CONC,1)} L op hoge concentratie, zonder aanvullend standaardinfiltraat.`);
+    if (liters > VOL_LIMIT_L) {
+      const hCap = Math.min(hEff, VOL_LIMIT_L);
+      warns.push(`Boven het NVDV-maximum van ${VOL_LIMIT_L} liter infiltraat. Houd ${VOL_LIMIT_L} L (${fmt(hCap*HIGH_CONC + (VOL_LIMIT_L-hCap)*CONC)} mg) aan als bovengrens.`);
+    }
+    return {mg, liters, split, warns};
+  }
+  const warnHtml = ws => ws.map(w => `<div class="warn">${esc(w)}</div>`).join("");
+
+  function recalc(){
+    const kg = num(weight);
+    const hits = checkMeds();
+    const reasons = [];
+    if (hits.length) reasons.push("Interacterende medicatie: " + hits.map(h => h.drug.name).join(", "));
+    if (large.checked) reasons.push("Relatief groot behandeloppervlak t.o.v. gewicht");
+    const reduced = reasons.length > 0;
+    const cr = useCustom.checked ? num(customRate) : NaN;
+    const hasCustom = cr > 0;
+    $("largeRow").classList.toggle("on", large.checked);
+
+    // Leidend maximum: eigen > 35 mg/kg (bij reden) > 55 mg/kg
+    const lead = hasCustom ? {rate:cr, label:"Eigen maximum", tag:`${fmt(cr,1)} mg/kg`, w:false}
+               : reduced ? {rate:LOW_RATE, label:"Geadviseerd maximum", tag:"35 mg/kg", w:true}
+               : {rate:55, label:"Maximale dosis", tag:"55 mg/kg", w:false};
+
+    let html = `<div class="k">${lead.label}<span class="tag${lead.w ? " w" : ""}">${lead.tag}</span></div>`;
+    if (useCustom.checked && !hasCustom) html += `<p class="empty">Vul het eigen maximum in mg/kg in.</p>`;
+    if (kg > 0) {
+      const r = calc(lead.rate, kg);
+      html += `<div class="nums"><div><b>${fmt(r.mg)}<small>mg</small></b><span>lidocaïne totaal</span></div><div><b>${fmt(r.liters,1)}<small>L</small></b><span>infiltraat max.</span></div></div>`;
+      const yrs = num(age);
+      const pat = (gender === "man" ? "Man" : "Vrouw") + (yrs > 0 ? `, ${fmt(yrs)} jaar` : "");
+      html += `<p class="sub">${pat} · ${fmt(lead.rate, hasCustom ? 1 : 0)} mg/kg × ${fmt(kg,1)} kg<br>${r.split}</p>`;
+      const extra = [];
+      if (hasCustom && cr > 55) extra.push("Hoger dan het absolute maximum van 55 mg/kg.");
+      else if (hasCustom && reduced && cr > LOW_RATE) extra.push("Hoger dan de geadviseerde 35 mg/kg bij deze patiënt.");
+      html += warnHtml(extra.concat(r.warns));
+    } else {
+      html += `<p class="empty">Vul het gewicht in om de dosis te berekenen.</p>`;
+    }
+    if (reduced) html += `<ul class="why">${reasons.map(r => `<li>${esc(r)}</li>`).join("")}</ul>`;
+    res.innerHTML = html;
+
+    // Vergelijking van alle grenzen
+    const rows = [];
+    if (hasCustom) rows.push({rate:cr, name:"Eigen maximum", cls:"act"});
+    if (reduced) rows.push({rate:LOW_RATE, name:"Geadviseerd bij deze patiënt", cls: hasCustom ? "adv off" : "adv"});
+    rows.push({rate:55, name:"Absoluut maximum", cls: (reduced || hasCustom) ? "off" : "act"});
+    rows.push({rate:50, name:"Voorzichtiger maximum", cls: (reduced || hasCustom) ? "off" : ""});
+    const top = Math.max(55, hasCustom ? cr : 0);
+    cmp.innerHTML = rows.map(row => {
+      const off = row.cls.includes("off");
+      if (!(kg > 0)) return `<div class="c ${row.cls}"><div class="r">${fmt(row.rate, row.rate % 1 ? 1 : 0)}<small>mg/kg</small></div><div class="v">${esc(row.name)}</div><div class="note">Vul het gewicht in.</div></div>`;
+      const r = calc(row.rate, kg);
+      return `<div class="c ${row.cls}"><div class="r">${fmt(row.rate, row.rate % 1 ? 1 : 0)}<small>mg/kg</small></div>
+        <div class="v">${fmt(r.mg)} mg<span>${fmt(r.liters,1)} L</span></div>
+        <div class="bar"><i style="width:${Math.min(100, row.rate/top*100)}%"></i></div>
+        <div class="note">${esc(row.name)}${off ? " · ter vergelijking" : ""}</div>
+        ${off ? "" : warnHtml(row.cls === "act" && !hasCustom ? r.warns : [])}</div>`;
+    }).join("");
+  }
+
+  seg.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    gender = b.dataset.val;
+    seg.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
+    recalc();
+  });
+  const step = d => {
+    const v = num(weight);
+    weight.value = String(Math.min(250, Math.max(30, Math.round((v > 0 ? v : 70 - d) + d))));
+    recalc();
+  };
+  $("wMinus").addEventListener("click", () => step(-1));
+  $("wPlus").addEventListener("click", () => step(1));
+  [weight, age, meds, highL, customRate].forEach(el => el.addEventListener("input", recalc));
+  large.addEventListener("change", recalc);
+  useHigh.addEventListener("change", () => { highWrap.hidden = !useHigh.checked; if (useHigh.checked) highL.focus(); recalc(); });
+  useCustom.addEventListener("change", () => { customWrap.hidden = !useCustom.checked; if (useCustom.checked) customRate.focus(); recalc(); });
+  $("reset").addEventListener("click", () => {
+    [weight, age, meds, highL, customRate].forEach(el => el.value = "");
+    [large, useHigh, useCustom].forEach(el => el.checked = false);
+    highWrap.hidden = customWrap.hidden = true;
+    seg.querySelector("[data-val=vrouw]").click();
+    window.scrollTo({top:0, behavior:"smooth"});
+  });
+
+  // Installatietip alleen in Safari op iPhone, buiten de app-modus
+  const standalone = window.navigator.standalone || matchMedia("(display-mode: standalone)").matches;
+  if (/iPhone|iPad|iPod/.test(navigator.userAgent) && !standalone && window.top === window) $("install").classList.add("show");
+
+  // Offline werken (alleen als de pagina op een eigen adres staat)
+  try { if ("serviceWorker" in navigator && window.top === window) navigator.serviceWorker.register("sw.js").catch(() => {}); } catch (e) {}
+
+  recalc();
+}
+</script>
+</body>
+</html>

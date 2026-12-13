@@ -1,0 +1,17 @@
+{
+  "name": "Lidocaïne-dosering · Med-de-Grutter",
+  "short_name": "Lidocaïne",
+  "description": "Rekenhulp voor de maximale lidocaïnedosis en het infiltraatvolume bij tumescente liposuctie.",
+  "lang": "nl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0E6B68",
+  "theme_color": "#0E6B68",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
