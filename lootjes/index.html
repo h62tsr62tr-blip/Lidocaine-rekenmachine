@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Lootjes trekken</title>
+<meta name="claude:search" content="Kerst-lootjesapp voor vijf familieleden: je kiest je naam, steekt een hand in een hoge hoed en er komt een lootje uit met de naam van degene voor wie je een cadeautje koopt. Niemand trekt zichzelf. Teal ontwerp met een geanimeerde goochelhoed, sneeuw en papieren lootjes; werkt als telefoon-app die je doorgeeft.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0E6B68">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Lootjes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+  --teal:#0E6B68;--teal-deep:#0A4F4D;--red:#C8382E;--gold:#F2C14E;
+  --bg:light-dark(#F4F7F6,#0B1817);--card:light-dark(#FFFFFF,#132625);
+  --ink:light-dark(#16302F,#E6F0EE);--muted:light-dark(#4F6664,#9DB5B2);
+  --line:light-dark(#D5E0DE,#24403E);--soft:light-dark(#E3F0EE,#17322F);
+  --tt:light-dark(#0E6B68,#5CC2BC);
+  --f:"Sora",-apple-system,"Helvetica Neue",Arial,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--f);overflow-x:clip;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit}
+[hidden]{display:none!important}
+.in{max-width:620px;margin:0 auto}
+
+.hero{position:relative;overflow:hidden;background:var(--teal);color:#fff;
+  padding:calc(env(safe-area-inset-top,0px) + 14px) max(18px,env(safe-area-inset-right,0px)) 8px max(18px,env(safe-area-inset-left,0px));
+  border-radius:0 0 28px 28px}
+.hero .in{position:relative;z-index:1}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;font-size:17px;letter-spacing:-.01em}
+.brand svg{width:34px;height:34px;flex:none}
+.brand b{font-weight:600}.brand span{font-weight:400;opacity:.82}
+.pill{background:rgba(255,255,255,.14);border-radius:999px;padding:7px 14px;font-size:14px;font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums}
+h1{font-size:clamp(30px,8vw,40px);line-height:1.05;font-weight:600;letter-spacing:-.025em;margin:22px 0 4px}
+.lead{margin:0;opacity:.86;font-size:15px}
+
+#stage{display:block;width:100%;max-width:400px;height:auto;margin:0 auto;overflow:hidden}
+#hand{transform:translateY(-320px)}
+#held{opacity:0}
+
+.snow{position:absolute;inset:0;pointer-events:none}
+.snow i{position:absolute;top:-10px;width:6px;height:6px;border-radius:50%;background:#fff;opacity:.5;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(560px)}}
+
+main{padding:22px max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 30px) max(16px,env(safe-area-inset-left,0px))}
+main .in{display:flex;flex-direction:column;gap:18px}
+h2{font-size:21px;line-height:1.2;font-weight:600;letter-spacing:-.015em;margin:0}
+.muted{color:var(--muted);font-size:15px;margin:4px 0 0}
+
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:14px}
+.nm{display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 14px;border-radius:18px;border:1px solid var(--line);background:var(--card);cursor:pointer;text-align:left;font-size:17px;font-weight:600}
+.nm:active{transform:scale(.98)}
+.nm .av{width:40px;height:40px;flex:none;border-radius:13px;background:var(--teal);color:#fff;display:grid;place-items:center;font-size:17px}
+.nm small{display:block;font-size:13px;font-weight:500;color:var(--muted)}
+.nm.done .av{background:var(--soft);color:var(--tt)}
+.nm.done{background:transparent}
+button:focus-visible{outline:2px solid var(--tt);outline-offset:2px}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px}
+.big{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;border:0;border-radius:16px;background:var(--teal);color:#fff;font-size:17px;font-weight:600;cursor:pointer;margin-top:16px}
+.big:active{background:var(--teal-deep)}
+.big.red{background:var(--red)}
+.link{display:block;margin:10px auto 0;background:none;border:0;color:var(--muted);font-size:15px;font-weight:500;min-height:44px;padding:0 14px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+
+/* Het lootje */
+.paper{position:relative;background:#FFF9EC;color:#2B2A26;border-radius:6px;padding:44px 22px 24px;text-align:center;
+  box-shadow:0 18px 40px -18px rgba(0,0,0,.45),0 2px 0 rgba(0,0,0,.04);
+  background-image:linear-gradient(transparent 49.5%,rgba(0,0,0,.06) 50%,transparent 50.5%);transform-origin:50% 0}
+.paper.open{animation:unfold .7s cubic-bezier(.2,.8,.2,1)}
+@keyframes unfold{from{transform:perspective(700px) rotateX(-88deg);opacity:.3}to{transform:none;opacity:1}}
+.paper p{margin:0;font-size:15px;color:#5C5950}
+.paper .who{font-size:clamp(40px,13vw,58px);font-weight:700;letter-spacing:-.03em;line-height:1.05;color:var(--red);margin:10px 0 8px}
+.paper .stamp{position:absolute;top:10px;left:calc(50% - 17px);width:34px;height:34px}
+
+.all{text-align:center}
+.all h2{font-size:26px}
+.bar{height:10px;border-radius:999px;background:var(--soft);overflow:hidden;margin-top:14px}
+.bar i{display:block;height:100%;border-radius:999px;background:var(--tt);transition:width .5s}
+
+.foot{font-size:13px;color:var(--muted);text-align:center;padding:0 6px}
+.foot button{font-size:13px;min-height:44px}
+
+.sheet{position:fixed;inset:0;z-index:10;display:grid;place-items:end center;background:rgba(5,20,19,.55);padding:16px;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 16px)}
+.sheet .card{width:100%;max-width:460px;animation:up .25s ease-out}
+@keyframes up{from{transform:translateY(30px);opacity:0}}
+.sheet .row{display:flex;gap:10px}
+.sheet .row .big{flex:1}
+.ghost{background:var(--soft)!important;color:var(--ink)!important}
+
+@media (min-width:720px){.sheet{place-items:center}}
+@media (prefers-reduced-motion:reduce){.snow{display:none}.paper.open,.sheet .card{animation:none}.bar i{transition:none}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="snow" id="snow" aria-hidden="true"></div>
+  <div class="in">
+    <div class="top">
+      <div class="brand">
+        <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="2" width="60" height="60" rx="18" fill="#fff"/><rect x="14" y="28" width="36" height="24" rx="4" fill="#0E6B68"/><rect x="11" y="20" width="42" height="10" rx="4" fill="#0E6B68"/><rect x="29" y="20" width="6" height="32" fill="#fff"/><path d="M32 20c-3-8-13-9-12-3 1 4 8 3 12 3zm0 0c3-8 13-9 12-3-1 4-8 3-12 3z" fill="#C8382E"/></svg>
+        <div><b>lootjes</b><span>-kerst</span></div>
+      </div>
+      <span class="pill" id="count">0 van 5 getrokken</span>
+    </div>
+    <h1>Lootjes trekken</h1>
+    <p class="lead">Kerst 2026 · vijf namen in de hoed, niemand trekt zichzelf.</p>
+
+    <svg id="stage" viewBox="0 -60 320 360" role="img" aria-label="Een hoge hoed met lootjes erin">
+      <defs>
+        <clipPath id="mouth"><rect x="0" y="-400" width="320" height="518"/><ellipse cx="160" cy="118" rx="84" ry="17"/></clipPath>
+        <linearGradient id="crown" x1="0" x2="1"><stop offset="0" stop-color="#101716"/><stop offset=".45" stop-color="#2E3B3A"/><stop offset="1" stop-color="#0C1211"/></linearGradient>
+        <linearGradient id="brim" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#34403F"/><stop offset="1" stop-color="#121918"/></linearGradient>
+      </defs>
+      <g id="stars" fill="#F2C14E"></g>
+      <ellipse cx="160" cy="284" rx="96" ry="12" fill="#063F3D" opacity=".55"/>
+      <path d="M78 122 L92 272 Q160 296 228 272 L242 122 Z" fill="url(#crown)"/>
+      <ellipse cx="160" cy="272" rx="68" ry="12" fill="#1F2A29"/>
+      <path d="M80 140 Q160 162 240 140 L238 166 Q160 188 82 166 Z" fill="#C8382E"/>
+      <path d="M80 140 Q160 162 240 140 L239.6 145 Q160 167 80.4 145 Z" fill="#E15B4E"/>
+      <ellipse cx="160" cy="120" rx="122" ry="27" fill="url(#brim)"/>
+      <ellipse cx="160" cy="118" rx="84" ry="17" fill="#050A0A"/>
+      <g clip-path="url(#mouth)">
+        <g id="slips"></g>
+        <g id="hand">
+          <rect x="136" y="-230" width="48" height="274" rx="12" fill="#C8382E"/>
+          <rect x="130" y="30" width="60" height="22" rx="11" fill="#FFFFFF"/>
+          <rect x="140" y="48" width="40" height="54" rx="14" fill="#F2C7A5"/>
+          <rect x="132" y="62" width="11" height="34" rx="5.5" fill="#E9B894" transform="rotate(-22 137 62)"/>
+          <rect x="141" y="86" width="9" height="48" rx="4.5" fill="#F2C7A5"/>
+          <rect x="150.5" y="88" width="9" height="56" rx="4.5" fill="#F2C7A5"/>
+          <rect x="160" y="88" width="9" height="54" rx="4.5" fill="#F2C7A5"/>
+          <rect x="169.5" y="86" width="9" height="44" rx="4.5" fill="#F2C7A5"/>
+          <g id="held" transform="rotate(10 160 140)">
+            <rect x="144" y="124" width="32" height="40" rx="2" fill="#FFF9EC" stroke="#D8CFB8"/>
+            <line x1="144" y1="144" x2="176" y2="144" stroke="#D8CFB8"/>
+          </g>
+          <rect x="150.5" y="100" width="9" height="30" rx="4.5" fill="#F2C7A5"/>
+          <rect x="160" y="100" width="9" height="30" rx="4.5" fill="#F2C7A5"/>
+        </g>
+      </g>
+    </svg>
+  </div>
+</header>
+
+<main>
+  <div class="in">
+    <section id="vHome">
+      <h2 id="homeTitle">Wie trekt er nu?</h2>
+      <p class="muted" id="homeSub">Tik op je eigen naam en geef daarna de telefoon door.</p>
+      <div class="names" id="names"></div>
+      <div class="bar" aria-hidden="true"><i id="prog" style="width:0"></i></div>
+    </section>
+
+    <section id="vTurn" class="card" hidden>
+      <h2 id="turnTitle">Hoi!</h2>
+      <p class="muted">Kijkt er niemand mee? Steek dan je hand in de hoed en pak een lootje.</p>
+      <button class="big red" id="draw" type="button">Hand in de hoed</button>
+      <button class="link" id="cancel" type="button">Toch niet, terug</button>
+    </section>
+
+    <section id="vWait" class="card" hidden>
+      <h2>Even voelen…</h2>
+      <p class="muted">De hand zoekt een lootje uit de hoed.</p>
+    </section>
+
+    <section id="vReveal" hidden>
+      <div class="paper" id="paper">
+        <svg class="stamp" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15" fill="none" stroke="#C8382E" stroke-width="2"/><path d="M17 7l2.9 6.2 6.6.6-5 4.4 1.5 6.6L17 21.4l-6 3.4 1.5-6.6-5-4.4 6.6-.6z" fill="#C8382E"/></svg>
+        <p id="revFor">Jij koopt een cadeautje voor</p>
+        <div class="who" id="revName"></div>
+        <p>Niet verder vertellen!</p>
+      </div>
+      <button class="big" id="hide" type="button">Onthouden, lootje verstoppen</button>
+    </section>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="in">
+    <p>De trekking blijft op deze telefoon bewaard. Iedereen trekt hier om de beurt.</p>
+    <button class="link" id="reset" type="button">Alles opnieuw trekken</button>
+  </div>
+</footer>
+
+<div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="shTitle">
+  <div class="card">
+    <h2 id="shTitle"></h2>
+    <p class="muted" id="shText"></p>
+    <div class="row">
+      <button class="big ghost" id="shNo" type="button">Annuleren</button>
+      <button class="big" id="shYes" type="button">Ja</button>
+    </div>
+  </div>
+</div>
+
+<script>
+{
+const PEOPLE = ["Moeder", "Ingrid", "Melchior", "Lucas", "Patrick"];
+const KEY = "lootjes-kerst-2026";
+const $ = id => document.getElementById(id);
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* Een verdeling waarin niemand zichzelf trekt */
+function shuffle() {
+  let p;
+  do {
+    p = PEOPLE.slice();
+    for (let i = p.length - 1; i > 0; i--) {
+      const r = new Uint32Array(1); crypto.getRandomValues(r);
+      const j = r[0] % (i + 1); [p[i], p[j]] = [p[j], p[i]];
+    }
+  } while (p.some((n, i) => n === PEOPLE[i]));
+  return Object.fromEntries(PEOPLE.map((n, i) => [n, p[i]]));
+}
+
+let state;
+function load() {
+  try { state = JSON.parse(localStorage.getItem(KEY)); } catch (e) { state = null; }
+  if (!state || !state.pairs || PEOPLE.some(n => !state.pairs[n])) state = { pairs: shuffle(), drawn: [] };
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+
+let current = null;
+
+const views = ["vHome", "vTurn", "vWait", "vReveal"];
+function show(v) { views.forEach(x => $(x).hidden = x !== v); }
+
+/* Lootjes in de hoed */
+const SLIPS = [[118, 100, -14], [140, 96, -4], [162, 98, 8], [184, 97, 16], [204, 102, 24]];
+function drawSlips() {
+  const left = PEOPLE.length - state.drawn.length;
+  $("slips").innerHTML = SLIPS.slice(0, left).map(([x, y, r]) =>
+    `<g transform="rotate(${r} ${x + 11} ${y + 20})"><rect x="${x}" y="${y}" width="22" height="40" rx="2" fill="#FFF9EC" stroke="#D8CFB8"/><line x1="${x}" y1="${y + 12}" x2="${x + 22}" y2="${y + 12}" stroke="#D8CFB8"/></g>`).join("");
+}
+
+function render() {
+  const n = state.drawn.length, all = n === PEOPLE.length;
+  $("count").textContent = `${n} van ${PEOPLE.length} getrokken`;
+  $("prog").style.width = (n / PEOPLE.length * 100) + "%";
+  $("homeTitle").textContent = all ? "Iedereen heeft getrokken. Fijne kerst!" : "Wie trekt er nu?";
+  $("homeSub").textContent = all
+    ? "Vergeten voor wie je koopt? Tik op je eigen naam om je lootje nog eens te bekijken."
+    : "Tik op je eigen naam en geef daarna de telefoon door.";
+  $("names").innerHTML = PEOPLE.map(p => {
+    const d = state.drawn.includes(p);
+    return `<button type="button" class="nm${d ? " done" : ""}" data-n="${p}"><span class="av">${d ? "✓" : p[0]}</span><span>${p}<small>${d ? "getrokken" : "nog trekken"}</small></span></button>`;
+  }).join("");
+  drawSlips();
+}
+
+/* Bevestigingsvenster in de pagina */
+let onYes = null;
+function ask(title, text, yes, fn) {
+  $("shTitle").textContent = title; $("shText").textContent = text; $("shYes").textContent = yes;
+  onYes = fn; $("sheet").hidden = false; $("shNo").focus();
+}
+$("shNo").onclick = () => { $("sheet").hidden = true; };
+$("shYes").onclick = () => { $("sheet").hidden = true; onYes && onYes(); };
+
+$("names").addEventListener("click", e => {
+  const b = e.target.closest(".nm"); if (!b) return;
+  const p = b.dataset.n;
+  if (state.drawn.includes(p)) {
+    ask(`Lootje van ${p} bekijken?`, `Doe dit alleen als jij ${p} bent en niemand meekijkt.`, "Bekijken", () => { current = p; reveal(false); });
+    return;
+  }
+  current = p;
+  $("turnTitle").textContent = `Hoi ${p}!`;
+  show("vTurn");
+  $("vTurn").scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "center" });
+});
+
+$("cancel").onclick = () => { current = null; show("vHome"); };
+
+const hand = $("hand"), held = $("held");
+const ty = y => ({ transform: `translateY(${y}px)` });
+function anim(el, frames, ms, easing) {
+  if (calm || !el.animate) { Object.assign(el.style, frames[frames.length - 1]); return Promise.resolve(); }
+  const a = el.animate(frames, { duration: ms, easing: easing || "ease-in-out", fill: "forwards" });
+  return a.finished.then(() => { Object.assign(el.style, frames[frames.length - 1]); a.cancel(); });
+}
+
+$("draw").onclick = async () => {
+  show("vWait");
+  window.scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" });
+  held.style.opacity = 0;
+  await anim(hand, [ty(-320), ty(4)], 1000, "cubic-bezier(.3,.7,.3,1)");
+  await anim(hand, [
+    { transform: "translate(0px,4px)" }, { transform: "translate(-7px,10px)" }, { transform: "translate(6px,6px)" },
+    { transform: "translate(-5px,12px)" }, { transform: "translate(4px,8px)" }, { transform: "translate(0px,10px)" }], 1100);
+  if (!state.drawn.includes(current)) { state.drawn.push(current); save(); }
+  drawSlips(); $("count").textContent = `${state.drawn.length} van ${PEOPLE.length} getrokken`;
+  held.style.opacity = 1;
+  await anim(hand, [ty(10), ty(-64)], 900, "cubic-bezier(.4,0,.2,1)");
+  reveal(true);
+};
+
+function reveal(fromHat) {
+  $("revFor").textContent = `${current}, jij koopt een cadeautje voor`;
+  $("revName").textContent = state.pairs[current];
+  show("vReveal");
+  const p = $("paper"); p.classList.remove("open"); void p.offsetWidth; p.classList.add("open");
+  if (!fromHat) { held.style.opacity = 1; hand.style.transform = "translateY(-64px)"; }
+  $("vReveal").scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "center" });
+}
+
+$("hide").onclick = async () => {
+  $("revName").textContent = ""; current = null;
+  show("vHome"); render();
+  window.scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" });
+  await anim(hand, [ty(-64), ty(-320)], 700, "ease-in");
+  held.style.opacity = 0;
+};
+
+$("reset").onclick = () => ask("Alles opnieuw trekken?", "Alle lootjes gaan terug in de hoed en er komt een nieuwe verdeling. Wie al getrokken heeft, moet opnieuw.", "Opnieuw", () => {
+  state = { pairs: shuffle(), drawn: [] }; save(); current = null; show("vHome"); render();
+});
+
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("sheet").hidden) $("sheet").hidden = true; });
+
+/* Sneeuw en sterretjes */
+$("snow").innerHTML = Array.from({ length: 26 }, (_, i) => {
+  const s = 3 + (i * 7) % 5;
+  return `<i style="left:${(i * 37) % 100}%;width:${s}px;height:${s}px;animation-duration:${7 + (i * 13) % 9}s;animation-delay:-${(i * 3.1) % 9}s"></i>`;
+}).join("");
+$("stars").innerHTML = [[40, 40, 7], [276, 20, 9], [292, 170, 5], [26, 190, 6], [70, 24, 4], [250, 230, 4]].map(([x, y, r]) =>
+  `<path d="M${x} ${y - r}L${x + r * .3} ${y - r * .3}L${x + r} ${y}L${x + r * .3} ${y + r * .3}L${x} ${y + r}L${x - r * .3} ${y + r * .3}L${x - r} ${y}L${x - r * .3} ${y - r * .3}Z"/>`).join("");
+
+load(); save(); render();
+
+try {
+  if ("serviceWorker" in navigator && location.protocol === "https:" && window.top === window.self)
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+} catch (e) {}
+}
+</script>
+</body>
+</html>
